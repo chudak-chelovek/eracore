@@ -16,7 +16,7 @@ const PAYMENT_URL = "https://easydonate.ru";
 
 // 5. Ссылки на скачивание будущего кроссплатформенного установщика (Windows / macOS / Linux)
 const INSTALLER_LINKS = {
-    windows: "#download-win",
-    macos: "#download-mac",
-    linux: "#download-linux"
+    windows: "https://github.com/chudak-chelovek/eracore-modpack/releases/download/installer-1.0.0/EraCoreInstaller-Windows.exe",
+    macos: "https://github.com/chudak-chelovek/eracore-modpack/releases/download/installer-1.0.0/EraCoreInstaller-macOS",
+    linux: "https://github.com/chudak-chelovek/eracore-modpack/releases/download/installer-1.0.0/EraCoreInstaller-Linux"
 };
