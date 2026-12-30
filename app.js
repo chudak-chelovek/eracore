@@ -77,11 +77,11 @@ function initMineParallax() {
     if (!bg) return;
 
     const layers = [
-        { pct: 0.0,  color:,  label: "Y: +72 // ПОВЕРХНОСТЬ (ДЁРН И НЕБО)" },
-        { pct: 0.25, color:,  label: "Y: +32 // КАМЕННЫЙ СЛОЙ (ЖЕЛЕЗО И УГОЛЬ)" },
-        { pct: 0.55, color:,  label: "Y: -16 // ГЛУБИННЫЙ СЛАНЕЦ (ЗОЛОТО И РЕДСТОУН)" },
-        { pct: 0.82, color:,  label: "Y: -54 // АЛМАЗНЫЙ ГОРИЗОНТ" },
-        { pct: 1.0,  color:,    label: "Y: -64 // БЕДРОК // ГЛУБИНА" }
+        { pct: 0.0,  rgb: "22,36,24",  label: "Y: +72 // ПОВЕРХНОСТЬ (ДЁРН И НЕБО)" },
+        { pct: 0.25, rgb: "34,37,42",  label: "Y: +32 // КАМЕННЫЙ СЛОЙ (ЖЕЛЕЗО И УГОЛЬ)" },
+        { pct: 0.55, rgb: "22,23,28",  label: "Y: -16 // ГЛУБИННЫЙ СЛАНЕЦ (ЗОЛОТО И РЕДСТОУН)" },
+        { pct: 0.82, rgb: "14,26,34",  label: "Y: -54 // АЛМАЗНЫЙ ГОРИЗОНТ" },
+        { pct: 1.0,  rgb: "9,9,11",    label: "Y: -64 // БЕДРОК // ГЛУБИНА" }
     ];
 
     function updateDepth() {
@@ -97,15 +97,18 @@ function initMineParallax() {
             }
         }
 
+        const c1 = lower.rgb.split(",").map(Number);
+        const c2 = upper.rgb.split(",").map(Number);
         const span = Math.max(0.001, upper.pct - lower.pct);
         const t = (progress - lower.pct) / span;
-        const r = Math.round(lower.color[0] + (upper.color[0] - lower.color[0]) * t);
-        const g = Math.round(lower.color[1] + (upper.color[1] - lower.color[1]) * t);
-        const b = Math.round(lower.color[2] + (upper.color[2] - lower.color[2]) * t);
+        const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+        const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+        const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
 
         bg.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
         if (indicator) indicator.textContent = lower.label;
     }
+
 
     window.addEventListener("scroll", updateDepth, { passive: true });
     updateDepth();
@@ -200,6 +203,11 @@ function renderProfileDrawer() {
         return;
     }
 
+    const skinSrc = userSession.skin || userSession.user;
+    const avatarUrl = skinSrc.startsWith("http")
+        ? "https://mc-heads.net" + "/avatar/" + encodeURIComponent(userSession.user) + "/48"
+        : "https://mc-heads.net" + "/avatar/" + encodeURIComponent(skinSrc) + "/48";
+
     const kd = userSession.deaths === 0 ? userSession.kills : (userSession.kills / userSession.deaths).toFixed(2);
     const hours = Math.floor(userSession.playSeconds / 3600);
     const mins = Math.floor((userSession.playSeconds % 3600) / 60);
@@ -246,6 +254,20 @@ function renderProfileDrawer() {
             <a href="${PAYMENT_URL}" target="_blank" class="btn-primary" style="padding:9px 14px; font-size:11px;">Пополнить</a>
         </div>
 
+        <div style="background:#141419; border:1px solid rgba(255,255,255,0.12); padding:12px; margin-bottom:16px;">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+                <img src="${avatarUrl}" width="42" height="42" style="border:1px solid rgba(255,255,255,0.2); image-rendering:pixelated;" alt="Skin">
+                <div>
+                    <div style="font-size:11px; color:#9ca3af; text-transform:uppercase;">Внешность персонажа</div>
+                    <div style="font-size:12px; color:#fff; word-break:break-all;">${skinSrc}</div>
+                </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+                <input type="text" id="skinInput" class="input-field" style="margin-bottom:0; padding:8px 10px; font-size:12px;" placeholder="Ник или ссылка на .png">
+                <button class="btn-primary" style="padding:8px 14px; font-size:11px; white-space:nowrap;" onclick="applySkinFromWeb()">Скин</button>
+            </div>
+        </div>
+
         <div class="stat-grid">
             <div class="stat-box"><span>Убийств</span><strong>${userSession.kills}</strong></div>
             <div class="stat-box"><span>Смертей (K/D ${kd})</span><strong>${userSession.deaths}</strong></div>
@@ -258,10 +280,34 @@ function renderProfileDrawer() {
         </h4>
         ${kitsHtml}
     `;
+
 }
 
 function handleLoginSubmit() {
     const u = document.getElementById("loginUser").value.trim();
     const p = document.getElementById("loginPass").value;
     if (u && p) performLogin(u, p, false);
+}
+async function applySkinFromWeb() {
+    if (!userSession) return;
+    const skinVal = document.getElementById("skinInput").value.trim();
+    if (!skinVal) {
+        alert("Введите ник лицензионного аккаунта или прямую ссылку на PNG-файл скина!");
+        return;
+    }
+    try {
+        const res = await fetch(`${API_URL}/api/set_skin`, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: `user=${encodeURIComponent(userSession.user)}&pass=${encodeURIComponent(userSession.pass)}&skin=${encodeURIComponent(skinVal)}`
+        });
+        const data = await res.json();
+        alert(data.msg || "Скин обновлён!");
+        if (data.ok) {
+            userSession.skin = skinVal;
+            renderProfileDrawer();
+        }
+    } catch (e) {
+        alert("Ошибка соединения с сервером");
+    }
 }
