@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Онлайн-карта мира в реальном времени</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .map-wrapper {
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 102px);
+            background: #07080a;
+            overflow: hidden;
+            touch-action: none;
+        }
+        #liveMapCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+        }
+        #liveMapCanvas:active { cursor: grabbing; }
+        .map-hud {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(9, 9, 11, 0.88);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.14);
+            padding: 12px 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            pointer-events: none;
+        }
+        .map-controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="map-wrapper">
+        <canvas id="liveMapCanvas"></canvas>
+        <div class="map-hud">
+            <div style="color:#f59e0b; font-weight:700; margin-bottom:4px;">● LIVE // СИНХРОНИЗАЦИЯ С СЕРВЕРОМ</div>
+            <div id="mapCoords">X: 0 | Z: 0 | Зум: 1.0x</div>
+            <div id="mapTilesCount" style="color:#9ca3af; font-size:11px; margin-top:4px;">Загрузка разведанных секторов...</div>
+        </div>
+        <div class="map-controls">
+            <button class="btn-outline" style="padding:10px 14px;" onclick="changeZoom(1.35)">+</button>
+            <button class="btn-outline" style="padding:10px 14px;" onclick="changeZoom(0.75)">−</button>
+            <button class="btn-primary" style="padding:10px 14px;" onclick="resetView()">Центр (0,0)</button>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+    <script>
+        const canvas = document.getElementById("liveMapCanvas");
+        const ctx = canvas.getContext("2d");
+        let pixels = [];
+        let camX = 0, camZ = 0, zoom = 1.5;
+        let dragging = false, lastX = 0, lastY = 0;
+
+        function resizeCanvas() {
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+            drawMap();
+        }
+        window.addEventListener("resize", resizeCanvas);
+
+        async function fetchLiveMap() {
+            try {
+                const res = await fetch(`${API_URL}/api/map`);
+                const data = await res.json();
+                if (data.pixels) {
+                    pixels = data.pixels;
+                    document.getElementById("mapTilesCount").textContent = `Разведано блоков: ${pixels.length.toLocaleString()}`;
+                    drawMap();
+                }
+            } catch (e) {
+                document.getElementById("mapTilesCount").textContent = "Ожидание подключения к игровому серверу...";
+            }
+        }
+
+        function drawMap() {
+            ctx.fillStyle = "#07080a";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Тактическая сетка
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            const step = 64 * zoom;
+            if (step >= 12) {
+                const offX = (canvas.width / 2 - camX * zoom) % step;
+                const offZ = (canvas.height / 2 - camZ * zoom) % step;
+                for (let x = offX; x < canvas.width; x += step) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+                }
+                for (let y = offZ; y < canvas.height; y += step) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+                }
+            }
+
+            // Отрисовка разведанных тайлов с сервера
+            const tileSize = Math.max(1, Math.ceil(zoom));
+            const halfW = canvas.width / 2;
+            const halfH = canvas.height / 2;
+
+            for (let i = 0; i < pixels.length; i++) {
+                const [wx, wz, rgb] = pixels[i];
+                const sx = Math.floor(halfW + (wx - camX) * zoom);
+                const sz = Math.floor(halfH + (wz - camZ) * zoom);
+                if (sx + tileSize < 0 || sx > canvas.width || sz + tileSize < 0 || sz > canvas.height) continue;
+
+                const r = (rgb >> 16) & 255;
+                const g = (rgb >> 8) & 255;
+                const b = rgb & 255;
+                ctx.fillStyle = `rgb(${r},${g},${b})`;
+                ctx.fillRect(sx, sz, tileSize, tileSize);
+            }
+
+            // Метка спавна (0,0)
+            const spX = halfW - camX * zoom;
+            const spZ = halfH - camZ * zoom;
+            ctx.fillStyle = "#f59e0b";
+            ctx.beginPath(); ctx.arc(spX, spZ, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.font = "bold 11px JetBrains Mono, monospace";
+            ctx.fillText("МИРНЫЙ ГОРОД", spX + 8, spZ + 4);
+        }
+
+        function changeZoom(factor) {
+            zoom = Math.min(16, Math.max(0.25, zoom * factor));
+            drawMap();
+        }
+        function resetView() {
+            camX = 0; camZ = 0; zoom = 1.5;
+            drawMap();
+        }
+
+        canvas.addEventListener("mousedown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+        window.addEventListener("mouseup", () => dragging = false);
+        canvas.addEventListener("mousemove", e => {
+            const rect = canvas.getBoundingClientRect();
+            const wx = Math.round(camX + (e.clientX - rect.left - canvas.width / 2) / zoom);
+            const wz = Math.round(camZ + (e.clientY - rect.top - canvas.height / 2) / zoom);
+            document.getElementById("mapCoords").textContent = `X: ${wx} | Z: ${wz} | Зум: ${zoom.toFixed(1)}x`;
+
+            if (dragging) {
+                camX -= (e.clientX - lastX) / zoom;
+                camZ -= (e.clientY - lastY) / zoom;
+                lastX = e.clientX; lastY = e.clientY;
+                drawMap();
+            }
+        });
+        canvas.addEventListener("wheel", e => {
+            e.preventDefault();
+            changeZoom(e.deltaY < 0 ? 1.2 : 0.85);
+        }, { passive: false });
+
+        resizeCanvas();
+        fetchLiveMap();
+        setInterval(fetchLiveMap, 8000); // Автообновление карты каждые 8 секунд
+    </script>
+</body>
+</html>

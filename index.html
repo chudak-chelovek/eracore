@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASHFALL — Выживание Forge 1.20.1</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Фон с плавным спуском в шахту при скролле -->
+    <div class="mine-depth-bg" id="mineDepthBg"></div>
+    <div class="mine-strata-overlay"></div>
+    <div class="depth-indicator" id="depthIndicator">Y: +72 // ПОВЕРХНОСТЬ</div>
+
+    <!-- Главный экран -->
+    <section class="hero">
+        <div class="hero-tag" id="heroEraBadge">СТАДИЯ МИРА: 1 // ВЫЖИВАНИЕ НАЧАЛОСЬ</div>
+        <h1>ХРОНИКИ<br>ПОСТАПОКАЛИПСИСА</h1>
+        <p>
+            Хардкорный военно-индустриальный сервер с тремя стадиями развития мира, 
+            динамической тактической картой, умными осадными зомби и честным балансом без P2W.
+        </p>
+        <div class="hero-actions">
+            <a href="launcher.html" class="btn-primary">Скачать установщик</a>
+            <a href="map.html" class="btn-outline">Онлайн-карта мира</a>
+        </div>
+    </section>
+
+    <!-- Описание 3 стадий мира (спуск в глубину) -->
+    <section class="section">
+        <div class="section-header">
+            <span>Эволюция мира</span>
+            <h2>Три стадии выживания</h2>
+        </div>
+        <div class="grid-3">
+            <div class="card">
+                <div class="card-era">Стадия 01 // Поверхность</div>
+                <h3>Мирный город и разведка</h3>
+                <p>
+                    Стартовый защищённый город с ПВО на периметре, торговцами и базовыми чертежами. 
+                    Снаружи — разрушенные мегаполисы, клановые войны, Кровавая луна и постройка бункеров.
+                </p>
+            </div>
+            <div class="card">
+                <div class="card-era">Стадия 02 // Глубинный сланец</div>
+                <h3>Открытие Незера</h3>
+                <p>
+                    Зажжение первого портала переводит весь сервер во вторую фазу. Зомби эволюционируют: 
+                    появляются копатели, ломающие блоки к вашей базе, и прыгуны. Открывается тяжёлая авиация и бронетехника.
+                </p>
+            </div>
+            <div class="card">
+                <div class="card-era">Стадия 03 // Бедрок</div>
+                <h3>Вечная зима и падение города</h3>
+                <p>
+                    Смерть Эндер-дракона погружает мир в вечную ночь и мороз. Защитный купол Мирного города падает, 
+                    жители превращаются в заражённых, а выживание превращается в тотальную оборону.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Благодарность авторам модов сборки -->
+    <section class="section">
+        <div class="section-header">
+            <span>Open-Source & Моддинг</span>
+            <h2>Благодарность авторам модов</h2>
+        </div>
+        <p style="color:#9ca3af; font-size:14px; max-width:760px; line-height:1.7; margin-bottom:28px;">
+            Наш проект стал возможен благодаря титаническому труду разработчиков модификаций для Minecraft Forge 1.20.1. 
+            Огромная благодарность каждому автору за вклад в индустрию:
+        </p>
+        <div class="mods-grid">
+            <a href="https://curseforge.com" target="_blank" class="mod-item">
+                <span class="mod-name">Superb Warfare</span><span class="mod-author">Modrinth / CF ↗</span>
+            </a>
+            <a href="https://curseforge.com" target="_blank" class="mod-item">
+                <span class="mod-name">The Lost Cities</span><span class="mod-author">McJty ↗</span>
+            </a>
+            <a href="https://curseforge.com" target="_blank" class="mod-item">
+                <span class="mod-name">Create</span><span class="mod-author">simibubi ↗</span>
+            </a>
+            <a href="https://curseforge.com" target="_blank" class="mod-item">
+                <span class="mod-name">Epic Fight</span><span class="mod-author">maninthehome ↗</span>
+            </a>
+            <a href="https://curseforge.com" target="_blank" class="mod-item">
+                <span class="mod-name">Farmer's Delight</span><span class="mod-author">vectorwing ↗</span>
+            </a>
+            <a href="https://curseforge.com" target="_blank" class="mod-item">
+                <span class="mod-name">Sophisticated Backpacks</span><span class="mod-author">P3pp3rF1y ↗</span>
+            </a>
+            <a href="https://curseforge.com" target="_blank" class="mod-item">
+                <span class="mod-name">Simple Voice Chat</span><span class="mod-author">henkelmax ↗</span>
+            </a>
+            <a href="https://curseforge.com" target="_blank" class="mod-item">
+                <span class="mod-name">CustomSkinLoader</span><span class="mod-author">xfl03 ↗</span>
+            </a>
+            <a href="https://curseforge.com" target="_blank" class="mod-item">
+                <span class="mod-name">GeckoLib</span><span class="mod-author">Gecko ↗</span>
+            </a>
+            <a href="https://curseforge.com" target="_blank" class="mod-item">
+                <span class="mod-name">Just Enough Items (JEI)</span><span class="mod-author">mezz ↗</span>
+            </a>
+            <a href="https://curseforge.com" target="_blank" class="mod-item">
+                <span class="mod-name">ModernFix & FerriteCore</span><span class="mod-author">embeddedt / malte0811 ↗</span>
+            </a>
+            <a href="https://curseforge.com" target="_blank" class="mod-item">
+                <span class="mod-name">Bobby & Chunky</span><span class="mod-author">Johni0702 / pop4959 ↗</span>
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <span id="footerBrand">ASHFALL</span> // Сервер не связан с Mojang AB или Microsoft.
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+    <script>document.getElementById("footerBrand").textContent = SERVER_NAME;</script>
+</body>
+</html>
